@@ -96,10 +96,10 @@ const tagEls = new Map(); function drawTags() {
   const a = [...tagEls.values()].map(e => ({ e, x: parseFloat(e.style.left), y: parseFloat(e.style.top) })).sort((p, q) => p.x - q.x); for (let i = 1; i < a.length; i++) for (let j = 0; j < i; j++) if (Math.abs(a[i].x - a[j].x) < a[i].e.w + a[j].e.w - 6 && Math.abs(a[i].y - a[j].y) < 44) { a[i].y = a[j].y + 46; a[i].e.style.top = a[i].y + 'px'; }
   const tk = $('#tick'); if (tk && deadline) tk.style.transform = `scaleX(${Math.max(0, (deadline - now) / 40000)})`;
 }
-let last = 0; function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.1, (t - last) / 1000 || .016); last = t; scene.frame(dt); if (!document.hidden && t > 4000 && !window.__still) scene.quality(dt); drawTags(); }
+let last = 0; function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.1, (t - last) / 1000 || .016); last = t; scene.frame(dt); if (!document.hidden && t > 4000 && !window.__still && S?.phase !== 'kill') scene.quality(dt); drawTags(); }
 (async () => {
   addEventListener('contextmenu', e => e.target.tagName !== 'INPUT' && e.preventDefault());
   try { await scene.load(p => $('.bar i').style.width = Math.round(p * 85) + '%'); } catch (e) { console.error(e); $('#load p').textContent = 'Något gick fel när spelet laddades. Ladda om sidan.'; return; }
-  scene.gore = get('blod', 'på') !== 'av'; scene.loaded = true; menu(); if (S) render(); window.__spel = { scene, drawTags, get S() { return S; } }; $('.bar i').style.width = '100%'; if (!window.__still) requestAnimationFrame(loop); $('#load').classList.add('off');
+  scene.gore = get('blod', 'på') !== 'av'; scene.loaded = true; scene.warm(); menu(); if (S) render(); window.__spel = { scene, drawTags, get S() { return S; } }; $('.bar i').style.width = '100%'; if (!window.__still) requestAnimationFrame(loop); $('#load').classList.add('off');
   const c = sessionStorage.getItem(G.id + '.bord'), t = c && tokens()[c]; if (t && me.name && (!codeInUrl || codeInUrl === c)) joinCode(c);
 })();

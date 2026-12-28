@@ -13,10 +13,10 @@ export class Ragdoll {
   }
   frames() { const P = this.P, up = P.nek.x.clone().sub(P.pel.x); return { pel: frame(up, P.hiL.x.clone().sub(P.hiR.x)), che: frame(up, P.shL.x.clone().sub(P.shR.x)) }; }
   dirs() { const P = this.P, d = (a, b) => P[b].x.clone().sub(P[a].x).normalize(), o = { hed: d('nek', 'hed') }; for (const s of 'LR') Object.assign(o, { ['ua' + s]: d('sh' + s, 'el' + s), ['fa' + s]: d('el' + s, 'ha' + s), ['th' + s]: d('hi' + s, 'kn' + s), ['ca' + s]: d('kn' + s, 'fo' + s) }); return o; }
-  step(dt) { if (this.age > 5) return; this.acc = Math.min(this.acc + dt, .1); while (this.acc >= H) { this.acc -= H; this.tick(); } this.pose(); }
+  step(dt) { if (this.age > 5) return; this.acc = Math.min(this.acc + dt, .05); while (this.acc >= H) { this.acc -= H; this.tick(); } this.pose(); }
   tick() { this.age = (this.age ?? 0) + H; const damp = this.age < .7 ? .9985 : this.age < 1.5 ? .994 : .982;
     const P = this.P, L = Object.values(P), t = V(), late = this.age > .22; for (const n in P) P[n].up = !late ? 9 : /pel|hi|kn|sh|nek/.test(n) ? .25 : .9; for (const q of L) { if (q.x.y - q.o.y > q.up * H) q.o.y = q.x.y - q.up * H; t.copy(q.x).sub(q.o).multiplyScalar(damp); q.o.copy(q.x); q.x.add(t); q.x.y -= 9.8 * H * H; }
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 9; i++) {
       for (const c of this.C) { t.copy(c.b.x).sub(c.a.x); const l = t.length() || 1e-6; if (c.k === 1 && l >= c.d || c.k === 2 && l <= c.d) continue; const f = (l - c.d) / l / (c.a.m + c.b.m); c.a.x.addScaledVector(t, f * c.a.m); c.b.x.addScaledVector(t, -f * c.b.m); }
       // knän böjs framåt och armbågar bakåt, sett från bröstkorgen
       const up = V().copy(P.nek.x).sub(P.pel.x), f = V().crossVectors(V().copy(P.hiL.x).sub(P.hiR.x), up).normalize(); const mv = (q, v, c) => { q.x.addScaledVector(v, c); q.o.addScaledVector(v, c); }; // flyttar utan att ge ny fart
